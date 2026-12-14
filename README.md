@@ -1,81 +1,132 @@
-# GastoIA (CUADRA) — App Android en Java
+# CUADRA
 
-Registro de gastos e ingresos con una foto: la IA lee el comprobante, propone la categoría y el saldo queda al día.
-Proyecto de Aplicaciones de Inteligencia Artificial (TI2082), INACAP — Pamela Salas y Pablo Jara.
+**Todo en orden, todo cuadra.**
 
-## Cómo abrirlo en Android Studio
+CUADRA es una aplicación móvil para llevar las cuentas personales o del hogar con solo sacar una foto. La persona fotografía una boleta o un comprobante de transferencia, la inteligencia artificial lee los datos (comercio, fecha y monto) y propone una categoría, la persona confirma y el saldo se actualiza al instante.
 
-1. **File → Open** y elige la carpeta `GastoIA` (la que tiene `settings.gradle.kts`).
-2. Espera a que termine **Gradle Sync** (la primera vez descarga dependencias; necesita internet).
-   Si Android Studio pide un JDK para Gradle, usa el 17 o el 21 (Settings → Build Tools → Gradle → Gradle JDK).
-3. (Opcional, recomendado) Activa Gemini: abre `local.properties` (Android Studio lo crea) y agrega
-   `GEMINI_API_KEY=tu_clave`. La clave se crea gratis en Google AI Studio. Ver `local.properties.example`.
-   **Sin clave la app funciona igual**: lee con ML Kit y clasifica con reglas locales (menos precisas).
-4. Ejecuta en un celular o emulador con Android 7.0 (API 24) o superior.
+El nombre viene de "cuadrar las cuentas": que lo que uno cree haber gastado coincida con el dinero que realmente tiene.
 
-En modo local hay una cuenta de prueba con movimientos de ejemplo: **demo@cuadra.cl / demo1234**. Con Supabase, crea tu cuenta desde la pantalla de acceso.
+> Proyecto académico de **Aplicaciones de Inteligencia Artificial (TI2082)**, Ingeniería en Informática, INACAP.
+> Integrantes: Pamela Salas y Pablo Jara.
 
-> En el emulador, la cámara muestra una escena virtual. Para probar con boletas reales usa un celular,
-> o arrastra una foto de boleta al emulador y elige **Subir de galería**.
+## Estado
 
-## Flujo implementado (igual al diagrama del Figma)
+| Etapa | Estado |
+|---|---|
+| Evaluación Sumativa 3: preinforme, mockups y presentación | Entregada (ver `docs/entregables/`) |
+| Evaluación Sumativa 4: MVP | App Android en Java en este repositorio, conectada a Supabase |
 
-| Pantalla Figma | Clase |
+## El problema, en breve
+
+En entrevistas a 10 personas, 5 de 10 olvidan registrar sus compras con frecuencia, 6 de 10 descartan las boletas y solo 3 de 10 registran todos o casi todos sus gastos. Registrar a mano exige tiempo y constancia, y cuando falla se pierde el control del dinero disponible. Detalle y fuentes en el preinforme.
+
+## Cómo funciona
+
+1. La persona fotografía el comprobante (gasto o ingreso).
+2. La IA lee la imagen y devuelve comercio, fecha, monto y categoría sugerida, con un porcentaje de confianza por campo.
+3. Si la confianza es menor a 80 %, la app marca el dato dudoso para que se corrija. Nada se guarda sin confirmación.
+4. Al confirmar, el movimiento se guarda y el saldo se recalcula con aritmética exacta en la base de datos (la IA no calcula el saldo).
+
+El diagrama completo está en `docs/arquitectura.md`.
+
+## Stack
+
+- **App móvil:** Android nativo en **Java** (Android Studio), Android 7.0 (API 24) o superior.
+- **IA:** Google **ML Kit** lee el texto de la foto (OCR, en el celular y sin internet) y **Gemini** interpreta los campos, propone la categoría y entrega la confianza por campo.
+- **Datos y cuentas:** **Supabase** (PostgreSQL, autenticación y seguridad a nivel de fila).
+
+El preinforme planteaba React Native con Expo como stack preliminar; el MVP se construyó en Android nativo con Java. La elección final del modelo de IA depende de precisión, costo y facilidad de integración.
+
+## Estructura del repositorio
+
+```
+cuadra/
+├── README.md
+├── app/                       App Android (Java + XML)
+│   └── src/main/java/cl/inacap/gastoia/
+│       ├── ai/                OCR (ML Kit), Gemini y reglas de respaldo
+│       ├── data/              Interfaces de datos
+│       │   ├── remote/        Supabase (Auth + REST)
+│       │   └── local/         SQLite (modo sin conexión / pruebas)
+│       ├── model/             Movimiento, categorías, resultado de la IA
+│       └── ui/                Pantallas P1 a P7
+├── docs/
+│   ├── arquitectura.md        Flujo, componentes y decisiones
+│   ├── CONECTAR_BASE_DE_DATOS.md
+│   ├── diseno/estilo.md       Paleta, tipografía y reglas visuales
+│   ├── mockups/               Pantallas del prototipo (Figma) y enlace
+│   └── entregables/           Preinforme, presentación y guion (EV3)
+├── supabase/
+│   └── migrations/            Esquema de base de datos y seguridad (RLS)
+├── ai/
+│   ├── prompts/               Instrucciones para extraer datos del comprobante
+│   └── schemas/               Formato JSON esperado de la IA
+├── gradle/, build.gradle.kts, settings.gradle.kts
+├── local.properties.example   Plantilla de claves (local.properties no se sube)
+├── .env.example
+└── .gitignore
+```
+
+## Cómo abrir y ejecutar la app
+
+1. En Android Studio: **File → Open** y elige la carpeta del repositorio (la que tiene `settings.gradle.kts`).
+2. Espera a que termine **Gradle Sync** (la primera vez descarga dependencias).
+   Si pide un JDK para Gradle, usa el 17 o el 21 (Settings → Build Tools → Gradle → Gradle JDK).
+3. Copia `local.properties.example` a `local.properties` (o agrega las líneas al que crea Android Studio) y completa:
+   - `SUPABASE_URL` y `SUPABASE_ANON_KEY`: clave pública **anon** de Supabase (Project Settings → API Keys).
+   - `GEMINI_API_KEY` (opcional, recomendado): clave gratis de Google AI Studio.
+4. Ejecuta en un celular o emulador con Android 7.0 o superior.
+
+Sin `SUPABASE_ANON_KEY` la app funciona en **modo local** (datos solo en el celular) con la cuenta de prueba **demo@cuadra.cl / demo1234**.
+Sin `GEMINI_API_KEY` lee con ML Kit y clasifica con reglas locales (menos precisas).
+
+## Flujo implementado (diagrama del Figma)
+
+| Pantalla | Clase |
 |---|---|
 | P1 · Acceso (correo, contraseña, crear cuenta, consentimiento) | `ui/auth/LoginActivity` |
-| P2 · Inicio y saldo (saldo, Registrar Gasto/Abono, últimos movimientos, gráfico por categoría) | `ui/home/HomeFragment` |
+| P2 · Inicio y saldo (saldo, Registrar Gasto/Abono, últimos movimientos, gastos por categoría) | `ui/home/HomeFragment` |
 | P3 · Fotografiar comprobante (Gasto/Ingreso, cámara, galería, consejos) | `ui/capture/CaptureActivity` |
 | **Interviene la IA · Lee y clasifica** | `ai/ReceiptAnalyzer` → `OcrEngine` (ML Kit) + `GeminiClient` |
 | ¿Confianza ≥ 80 %? Sí → P4 · Resultado de la IA | `ui/review/ReviewActivity` |
 | No → P5 · Corregir datos (campo marcado, Tomar otra foto, Ingresar a mano) | `ui/review/CorrectActivity` |
 | Confirmar y guardar · El saldo se descuenta | `ui/review/SaveFlow` |
 | P6 · Historial (filtros Todos/Gastos/Ingresos, eliminar con pulsación larga) | `ui/history/HistoryFragment` |
-| P7 · Estadísticas (Semana / Mes / Año, gasto por día o mes, por categoría, datos clave) | `ui/stats/StatsFragment` + `StatsCalculator` |
+| P7 · Estadísticas (Semana / Mes / Año, por día o mes, por categoría, datos clave) | `ui/stats/StatsFragment` + `StatsCalculator` |
 
 El umbral de 80 % está en `ai/AiConfig.CONFIDENCE_THRESHOLD` (valor inicial, se ajusta con las pruebas).
 
 ## Dónde interviene la IA
 
-1. **Visión por computador con OCR** — Google ML Kit Text Recognition, en el celular y sin internet.
-   Entra: foto de la boleta. Sale: texto leído.
-2. **Modelo de lenguaje** — Gemini (`gemini-3.5-flash-lite` por defecto, configurable con `GEMINI_MODEL`).
-   Entra: texto leído. Sale: comercio, fecha, monto, categoría y confianza por campo (0–100 %).
+1. **Visión por computador con OCR:** Google ML Kit Text Recognition. Entra: foto. Sale: texto leído.
+2. **Modelo de lenguaje:** Gemini (`gemini-3.5-flash-lite` por defecto, configurable con `GEMINI_MODEL`).
+   Entra: texto leído. Sale: comercio, fecha, monto, categoría y confianza por campo (0 a 100 %).
    Si los dígitos del monto no aparecen en el texto del OCR, la confianza del monto se limita a 60 %.
-3. **El saldo se calcula con aritmética convencional** (ingresos − gastos), nunca con la IA.
+3. **El saldo** se calcula con aritmética convencional en la base (vista `saldo_usuario`), nunca con la IA.
 
-Si no hay clave o conexión, `ai/RuleBasedParser` interpreta el texto con reglas y asigna confianzas más bajas,
-así que la mayoría de las boletas pasan por "Corregir datos".
+## Base de datos (Supabase)
 
-## Métricas (sección 7 del preinforme)
+| App | Supabase |
+|---|---|
+| Cuentas y consentimiento | Supabase Auth (`user_metadata.consent`) |
+| Movimientos | tabla `movimientos` (`tipo`, `comercio`, `fecha`, `monto`, `categoria_id`, `origen`, `confianza`) |
+| Categorías | tabla `categorias` (11 categorías de gasto e ingreso) |
+| Saldo | vista `saldo_usuario` |
 
-- **Tiempo por registro**: se cronometra desde que se abre la pantalla de cámara hasta "Confirmar y guardar".
-  "Con GastoIA" es la mediana de los registros hechos con foto. La **línea base manual** se ingresa tocando
-  "Método manual" en Métricas (mediana de 3 participantes × 5 gastos).
-  Reducción (%) = (T manual − T GastoIA) / T manual × 100. Meta ≥ 30 %.
-- **Precisión de la lectura**: cada campo que el usuario cambia respecto de lo que leyó la IA cuenta como error.
-  Precisión = campos correctos / campos leídos. Meta ≥ 90 %.
+Cada usuario solo ve, crea y elimina sus propios registros (RLS). Detalles en `docs/CONECTAR_BASE_DE_DATOS.md`.
 
-Los movimientos de ejemplo de la cuenta demo son "Manual" y no se cuentan en las métricas.
+## Métrica de éxito
 
-## Datos: Supabase (PostgreSQL) o modo local
+- **Principal:** reducir al menos 30 % el tiempo para registrar un gasto frente al método manual.
+- **Complementaria:** al menos 90 % de campos (monto, fecha, comercio y categoría) leídos correctamente en comprobantes legibles.
 
-Las pantallas solo usan las interfaces de `data/` (`AuthRepository`, `MovementRepository`, `MetricsRepository`).
-`data/DataModule` elige la implementación automáticamente:
+Estas métricas se miden en las pruebas; ya no tienen pantalla propia en la app. Cada movimiento leído por la IA guarda en la columna `confianza` la confianza por campo, los campos corregidos y el tiempo de registro, para calcularlas. La pestaña de la barra de navegación ahora es **Estadísticas** y muestra los gastos de la persona por periodo y categoría.
 
-- **Supabase** (`data/remote`), cuando `local.properties` tiene `SUPABASE_URL` y `SUPABASE_ANON_KEY`.
-  Usa Supabase Auth, la tabla `movimientos`, la tabla `categorias` y la vista `saldo_usuario`.
-- **Local** (`data/local`), si falta la clave: SQLite en el celular con la cuenta demo@cuadra.cl / demo1234.
+## Datos personales
 
-Detalles en `docs/CONECTAR_BASE_DE_DATOS.md`.
+Los comprobantes pueden contener datos personales. La app pide aceptación expresa antes de procesar imágenes, guarda solo lo necesario y permite ver y eliminar los registros. Para las pruebas se usan boletas de ejemplo o aportadas voluntariamente; no se usan datos reales de terceros sin autorización.
 
-## Riesgos del preinforme cubiertos en la app
+## Diseño
 
-- La IA lee mal un dato → se muestran los datos y se exige confirmación; campos con baja confianza se marcan.
-- Fotos borrosas → consejos en pantalla, "Tomar otra foto" e "Ingresar a mano".
-- Datos personales → consentimiento expreso antes de procesar imágenes; el usuario puede eliminar sus registros.
-- Registro duplicado → antes de guardar se busca un movimiento con el mismo tipo, monto y fecha.
-
-## Notas
-
-- Tipografía: se usa la sans-serif del sistema. Para usar Inter como en la guía CUADRA, agrega los `.ttf` en `res/font` y cámbialos en `themes.xml`.
-- Versiones: AGP 8.7.3, Gradle 8.14.3, compileSdk 35, minSdk 24, Java 17. Si Android Studio ofrece actualizar AGP, puedes aceptar.
+Prototipo en Figma: <https://www.figma.com/design/ZsqSHQQ274mKdzabreBKnl/GastoIA?node-id=0-1>
+(el archivo conserva el nombre antiguo "GastoIA").
