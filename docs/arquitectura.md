@@ -42,8 +42,21 @@ La IA **no** calcula el saldo ni guarda datos por sí sola.
 - `categorias`: lista compartida de categorías de gasto e ingreso.
 - `movimientos`: un registro por gasto o ingreso (usuario, tipo, comercio, fecha, monto, categoría, origen, confianza, imagen).
 - `saldo_usuario` y `gasto_mensual_por_categoria`: vistas que alimentan la pantalla de inicio y el gráfico.
+- `estadisticas_resumen`, `gasto_por_categoria` y `gasto_por_periodo`: funciones que alimentan la pantalla de Estadísticas (ver más abajo).
 
-El esquema completo está en `supabase/migrations/0001_init.sql`.
+El esquema completo está en `supabase/migrations/0001_init.sql`; las funciones de estadísticas, en `supabase/migrations/0002_estadisticas.sql`.
+
+## Estadísticas de gastos
+
+La pantalla de Estadísticas (Semana, Mes o Año) se calcula en la base de datos, igual que el saldo: **la IA no interviene**. La app envía el rango de fechas del filtro elegido y recibe los datos ya agregados.
+
+| Parte de la pantalla | Función | Devuelve |
+|---|---|---|
+| Tarjeta de total y tarjetas de datos clave | `estadisticas_resumen(desde, hasta, [desde_ant, hasta_ant])` | Total, total anterior, variación %, promedio diario, mayor gasto y su comercio |
+| Gráfico de barras | `gasto_por_periodo(desde, hasta, 'day' \| 'month')` | Total por día o por mes, con ceros en los periodos sin gastos |
+| Gasto por categoría | `gasto_por_categoria(desde, hasta)` | Categoría, total y porcentaje, de mayor a menor |
+
+Solo cuentan los movimientos de tipo gasto del usuario. Las funciones usan `security invoker`, por lo que la seguridad a nivel de fila sigue aplicando.
 
 ## Qué queda fuera del MVP
 

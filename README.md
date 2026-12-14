@@ -74,6 +74,8 @@ La carpeta de la app (`app/`) aún no se crea; los pasos están más abajo.
 - **Principal:** reducir al menos 30 % el tiempo para registrar un gasto frente al método manual.
 - **Complementaria:** al menos 90 % de campos (monto, fecha, comercio y categoría) leídos correctamente en comprobantes legibles.
 
+Estas métricas se miden en las pruebas; ya no tienen pantalla propia en la app. La pestaña de la barra de navegación ahora es **Estadísticas** y muestra los gastos de la persona por periodo y categoría.
+
 ## Datos personales
 
 Los comprobantes pueden contener datos personales. La app pide aceptación expresa antes de procesar imágenes, guarda solo lo necesario y permite ver y eliminar los registros. Para las pruebas se usan boletas de ejemplo o aportadas voluntariamente; no se usan datos reales de terceros sin autorización.

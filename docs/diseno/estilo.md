@@ -22,6 +22,18 @@ Prototipo en Figma: <https://www.figma.com/design/ZsqSHQQ274mKdzabreBKnl/GastoIA
 
 **Inter** para títulos, textos e interfaz. El logotipo usa su propia tipografía (imagen).
 
+## Componentes de estadísticas
+
+Definidos en la sección "Componentes" del prototipo en Figma.
+
+| Componente | Variantes | Uso |
+|---|---|---|
+| Filtro de periodo | Activo (verde principal, texto blanco) / Inactivo (blanco con borde) | Elegir Semana, Mes o Año |
+| Fila de categoría | Verde / Morado / Menta (punto y barra) | Nombre, monto y porcentaje con barra proporcional al total |
+| Barra de navegación | Inicio / Historial / Estadísticas | Navegación principal; la pestaña activa va en verde |
+
+En el gráfico de barras, el periodo actual va en verde principal y los anteriores en `#CFC6DF`. Las barras de categoría se dibujan sobre una pista `#ECE6F4`.
+
 ## Reglas
 
 - Esquinas redondeadas en tarjetas, botones y campos.
