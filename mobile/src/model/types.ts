@@ -12,7 +12,7 @@ export const SOURCE_LABEL: Record<Source, string> = {
 
 /** Un ingreso o gasto registrado. Los montos son pesos chilenos enteros; la fecha es aaaa-mm-dd. */
 export interface Movement {
-  /** uuid en Supabase; texto numérico en el modo local. */
+  /** uuid en Supabase. */
   id: string;
   userId: string;
   type: MovementType;

@@ -3,14 +3,14 @@
     "name": "CUADRA",
     "slug": "cuadra",
     "scheme": "cuadra",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F6F3FA",
     "android": {
       "package": "cl.inacap.cuadra",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#F6F3FA",
         "foregroundImage": "./assets/android-icon-foreground.png",

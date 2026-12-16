@@ -6,14 +6,14 @@ Stack del prototipo: aplicación móvil desarrollada en React Native con Expo y 
 La lectura de comprobantes combina dos tipos de IA: Google ML Kit Text Recognition, que aplica OCR en el propio
 celular sin conexión, y la API de Gemini (Google), un modelo de lenguaje que interpreta el texto leído para
 obtener comercio, fecha, monto y categoría con un porcentaje de confianza por campo. El saldo se calcula con
-aritmética convencional. Los datos se guardan en Supabase (PostgreSQL) o, sin la clave, en el propio celular
-(AsyncStorage), detrás de una capa de repositorios, de modo que el cambio de modo no cambia las pantallas.
+aritmética convencional. Los datos se guardan en Supabase (PostgreSQL), detrás de una capa de repositorios que separa
+el acceso a los datos de las pantallas.
 La elección definitiva del servicio de base de datos dependerá de costo, seguridad y facilidad de integración.
 
 ## Presentación — diapositiva 7, línea del stack (versión corta)
 
 Stack: app en React Native (Expo) con TypeScript, OCR con Google ML Kit en el celular, Gemini para interpretar
-y clasificar, y Supabase (PostgreSQL) con modo local en el celular.
+y clasificar, y Supabase (PostgreSQL) para cuentas y datos.
 
 ## Si preguntan por qué cambió el stack (sugerencia, ajústenla a la razón real del equipo)
 

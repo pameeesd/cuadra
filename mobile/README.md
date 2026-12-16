@@ -19,7 +19,7 @@ mobile/
 ├── src/
 │   ├── app/        Pantallas (Expo Router: cada archivo es una ruta)
 │   ├── ai/         OCR (ML Kit), Gemini, reglas de respaldo y analizador
-│   ├── data/       Supabase (Auth + REST) y modo local (demo)
+│   ├── data/       Supabase (Auth + REST)
 │   ├── stats/      Cálculo de Estadísticas (con pruebas)
 │   ├── model/      Tipos y categorías
 │   ├── ui/         Componentes visuales
@@ -42,18 +42,26 @@ mobile/
 cd mobile
 npm install
 npm run typecheck     # revisa los tipos
-npm test              # pruebas de estadísticas, parser y Gemini
+npm test              # pruebas de autenticación, estadísticas, parser y Gemini
 ```
 
-## Claves
+## Ejecutar con Supabase
 
-```powershell
-copy .env.example .env
-```
+La app funciona solo con cuentas reales en Supabase. Desde la carpeta `mobile/`:
 
-Completa `EXPO_PUBLIC_SUPABASE_ANON_KEY` (y, si quieres, `EXPO_PUBLIC_GEMINI_API_KEY`). El archivo `.env` no se sube a GitHub. Sin la clave de Supabase la app funciona en **modo local** con la cuenta `demo@cuadra.cl` / `demo1234`.
+1. Crea tu archivo de configuración:
 
-> Las variables `EXPO_PUBLIC_*` quedan **dentro del APK** y se pueden extraer. La clave `anon` de Supabase es pública por diseño (la protegen las reglas RLS), pero **una clave de Gemini personal no debe ir en un APK que publiques**. Compila sin ella (usa reglas locales) o mueve la llamada a una Edge Function de Supabase.
+   ```powershell
+   copy .env.example .env
+   ```
+
+2. En [Supabase → API Keys](https://supabase.com/dashboard/project/pfojmrpmmbzhvxvcuuih/settings/api-keys) copia la clave **anon** (o la **publishable**) y pégala en `.env`, después de `EXPO_PUBLIC_SUPABASE_ANON_KEY=`. Nunca uses la `service_role` ni la contraseña de la base.
+3. La base debe tener aplicadas `supabase/migrations/0001_init.sql` y `0002_estadisticas.sql` (la del proyecto ya las tiene).
+4. Compila e instala: `npm run build:apk` (ver abajo) o `npm run android` con un emulador abierto.
+
+Si falta la URL o la clave, la app muestra **Falta configurar Supabase**. Expo lee `.env` al compilar: si lo cambias, hay que volver a compilar.
+
+El archivo `.env` no se sube a GitHub. La clave `anon` queda dentro del APK y es pública por diseño (la protegen las reglas RLS). La clave de Gemini **no** se incluye: `npm run build:apk` la deja fuera, y el APK interpreta las boletas con reglas locales. Para usar Gemini en la app publicada hay que mover la llamada a una Edge Function de Supabase.
 
 ## Generar el APK
 

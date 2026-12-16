@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, ToastAndroid, View } from 'react-native';
-import { auth, backend, DEMO_EMAIL, DEMO_PASSWORD } from '../data';
+import { auth } from '../data';
 import { useSession } from '../state';
 import { colors, fonts } from '../theme';
 import { AppText, Card, PrimaryButton, Screen } from '../ui/components';
@@ -19,7 +19,6 @@ export default function Login() {
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [loading, setLoading] = useState(false);
-  const isLocal = backend === 'LOCAL';
 
   async function submit() {
     const e: typeof errors = {};
@@ -95,11 +94,6 @@ export default function Login() {
                 {register ? 'Ya tengo cuenta' : 'Crear cuenta'}
               </AppText>
             </Pressable>
-            {isLocal && !register ? (
-              <AppText size={13} color={colors.textoSecundario} style={{ textAlign: 'center' }}>
-                Cuenta de prueba: {DEMO_EMAIL} / {DEMO_PASSWORD}
-              </AppText>
-            ) : null}
           </View>
 
           <Card style={{ padding: 15, gap: 10 }}>

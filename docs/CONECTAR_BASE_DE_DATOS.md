@@ -12,8 +12,7 @@ La app ya está conectada a la base del proyecto en Supabase. Solo falta poner l
    ```
 3. Vuelve a compilar la app: Expo incluye estas variables al compilar (ver `mobile/README.md`).
 
-Sin `EXPO_PUBLIC_SUPABASE_ANON_KEY` la app funciona en modo local (datos solo en el celular).
-`mobile/src/data/index.ts` elige el modo solo.
+La clave es obligatoria: sin `EXPO_PUBLIC_SUPABASE_ANON_KEY` la app muestra "Falta configurar Supabase".
 
 > Nunca pongas en la app la contraseña de la base (la cadena `postgresql://...`) ni la clave `service_role`.
 
@@ -39,11 +38,10 @@ y las vistas tienen `security_invoker = on`.
 
 En `mobile/src/data/`:
 
-- `index.ts`: elige entre Supabase y el modo local.
+- `index.ts`: punto único de acceso a los datos.
 - `supabaseHttp.ts`: URL y clave (desde `mobile/.env`), llamadas HTTP y mensajes de error.
 - `session.ts`: sesión guardada y renovación del token.
 - `remote.ts`: cuentas, movimientos, categorías y saldo en Supabase.
-- `local.ts`: cuentas y movimientos en modo local.
 - `types.ts`: interfaces que usan las pantallas.
 
 ## Si algo falla

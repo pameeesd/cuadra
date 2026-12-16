@@ -10,7 +10,7 @@ const rawUrl = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'https://pfojmrpmmbzhvxv
 export const BASE_URL = rawUrl.endsWith('/') ? rawUrl.slice(0, -1) : rawUrl;
 export const API_KEY = (process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '').trim();
 
-/** true cuando hay URL y clave anon: la app usa Supabase; si no, el modo local (demo). */
+/** true cuando hay URL y clave anon. Sin ellas la app muestra un error de configuración. */
 export function isRemoteConfigured(): boolean {
   return BASE_URL.startsWith('https://') && API_KEY.length > 20 && !API_KEY.startsWith('pega_aqui');
 }
