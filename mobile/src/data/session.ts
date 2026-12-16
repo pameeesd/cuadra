@@ -28,6 +28,21 @@ export interface SupabaseUser {
 
 let refreshing: Promise<string> | null = null;
 
+const EXPIRED = 'Tu sesión expiró. Vuelve a ingresar.';
+const expiredListeners = new Set<() => void>();
+
+/** Avisa cuando Supabase da la sesión por terminada. Devuelve la función para dejar de escuchar. */
+export function onSessionExpired(listener: () => void): () => void {
+  expiredListeners.add(listener);
+  return () => void expiredListeners.delete(listener);
+}
+
+async function expire(cause?: unknown): Promise<DataError> {
+  await clearSession();
+  expiredListeners.forEach((l) => l());
+  return new DataError(EXPIRED, cause);
+}
+
 /** Guarda la respuesta de /auth/v1/token o /auth/v1/signup y devuelve el usuario. */
 export async function saveSession(auth: AuthPayload): Promise<User> {
   if (!auth.user) throw new DataError('Respuesta de inicio de sesión inesperada');
@@ -54,30 +69,56 @@ export async function savedUser(): Promise<User | null> {
 /** Token válido para las consultas; lo renueva si está por vencer. */
 export async function accessToken(): Promise<string> {
   const token = await SecureStore.getItemAsync(K.access);
-  const refresh = await SecureStore.getItemAsync(K.refresh);
-  if (!token || !refresh) throw new DataError('Tu sesión expiró. Vuelve a ingresar.');
+  if (!token) throw await expire();
   const expiresAt = Number(await AsyncStorage.getItem(EXPIRES)) || 0;
   if (Math.floor(Date.now() / 1000) < expiresAt - 60) return token;
-  if (!refreshing) {
-    refreshing = renew(refresh).finally(() => {
-      refreshing = null;
-    });
-  }
-  return refreshing;
+  return renew(token);
 }
 
-async function renew(refresh: string): Promise<string> {
+/** Consulta con la sesión de la persona. Si la base rechaza el token, lo renueva y reintenta una vez. */
+export async function authedRequest(
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: unknown,
+  prefer?: string,
+): Promise<string> {
+  const token = await accessToken();
   try {
-    const res = await supabaseRequest('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: refresh });
-    await saveSession(JSON.parse(res) as AuthPayload);
-    const token = await SecureStore.getItemAsync(K.access);
-    if (!token) throw new DataError('No se pudo renovar la sesión');
-    return token;
+    return await supabaseRequest(method, path, body, token, prefer);
   } catch (e) {
-    if (e instanceof DataError && /conexión/.test(e.message)) throw e;
-    await clearSession();
-    throw new DataError('Tu sesión expiró. Vuelve a ingresar.', e);
+    if (!(e instanceof DataError) || e.status !== 401) throw e;
   }
+  const renewed = await renew(token);
+  try {
+    return await supabaseRequest(method, path, body, renewed, prefer);
+  } catch (e) {
+    if (e instanceof DataError && e.status === 401) throw await expire(e);
+    throw e;
+  }
+}
+
+/** Cambia `stale` por un token nuevo. Las llamadas simultáneas comparten una sola renovación. */
+function renew(stale: string): Promise<string> {
+  refreshing ??= (async () => {
+    const current = await SecureStore.getItemAsync(K.access);
+    if (current && current !== stale) return current; // otra consulta ya lo renovó
+    const refresh = await SecureStore.getItemAsync(K.refresh);
+    if (!refresh) throw await expire();
+    let res: string;
+    try {
+      res = await supabaseRequest('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: refresh });
+    } catch (e) {
+      // Solo un rechazo de la sesión la termina. Sin internet, 429 o 5xx se puede reintentar después.
+      if (e instanceof DataError && (e.status === 400 || e.status === 401 || e.status === 403)) throw await expire(e);
+      throw e;
+    }
+    const payload = JSON.parse(res) as AuthPayload;
+    await saveSession(payload);
+    return payload.access_token ?? '';
+  })().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
 }
 
 export async function clearSession(): Promise<void> {

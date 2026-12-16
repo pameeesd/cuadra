@@ -9,6 +9,7 @@ import {
 } from '../model/types';
 import {
   accessToken,
+  authedRequest,
   clearSession,
   saveSession,
   saveUser,
@@ -37,6 +38,9 @@ export class RemoteAuthRepository implements AuthRepository {
       }),
     );
     if (!res.access_token) {
+      // Con "Confirm email" activado, Supabase no revela que el correo existe: responde un usuario sin identidades.
+      const identities = (res.user ?? res).identities;
+      if (Array.isArray(identities) && identities.length === 0) throw new DataError('Ya existe una cuenta con ese correo');
       // El proyecto pide confirmar el correo antes de entregar una sesión.
       throw new DataError('Te enviamos un correo para confirmar la cuenta. Confírmalo y luego ingresa.');
     }
@@ -49,9 +53,9 @@ export class RemoteAuthRepository implements AuthRepository {
     try {
       await accessToken(); // comprueba que la sesión siga vigente
       return u;
-    } catch (e) {
-      // Sin internet se conserva la sesión; si el token venció de verdad, hay que ingresar de nuevo.
-      return e instanceof DataError && /conexión/.test(e.message) ? u : null;
+    } catch {
+      // Sin internet o con Supabase caído la sesión se conserva; si fue rechazada, ya se borró.
+      return savedUser();
     }
   }
 
@@ -65,7 +69,7 @@ export class RemoteAuthRepository implements AuthRepository {
   }
 
   async setConsent(consent: boolean): Promise<void> {
-    const res = await supabaseRequest('PUT', '/auth/v1/user', { data: { consent } }, await accessToken());
+    const res = await authedRequest('PUT', '/auth/v1/user', { data: { consent } });
     await saveUser(JSON.parse(res) as SupabaseUser);
   }
 }
@@ -111,19 +115,14 @@ export class RemoteMovementRepository implements MovementRepository {
       categoria_id: this.categoryIds.get(m.category) ?? null,
       confianza: confidenceJson(m),
     };
-    const res = await supabaseRequest('POST', '/rest/v1/movimientos', body, await accessToken(), 'return=representation');
+    const res = await authedRequest('POST', '/rest/v1/movimientos', body, 'return=representation');
     const created = JSON.parse(res) as Array<{ id: string }>;
     m.id = created[0].id;
     return m.id;
   }
 
   async delete(userId: string, movementId: string): Promise<void> {
-    await supabaseRequest(
-      'DELETE',
-      `/rest/v1/movimientos?id=eq.${movementId}&user_id=eq.${userId}`,
-      undefined,
-      await accessToken(),
-    );
+    await authedRequest('DELETE', `/rest/v1/movimientos?id=eq.${movementId}&user_id=eq.${userId}`);
   }
 
   /** Saldo desde la vista saldo_usuario (la base suma ingresos y resta gastos). */
@@ -183,7 +182,7 @@ export class RemoteMovementRepository implements MovementRepository {
   }
 
   private async get(path: string): Promise<string> {
-    return supabaseRequest('GET', path, undefined, await accessToken());
+    return authedRequest('GET', path);
   }
 }
 

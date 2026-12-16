@@ -1,6 +1,6 @@
 # Guía de estilo de CUADRA
 
-Prototipo en Figma: <https://www.figma.com/design/ZsqSHQQ274mKdzabreBKnl/GastoIA?node-id=0-1>
+Prototipo en Figma: <https://www.figma.com/design/ZsqSHQQ274mKdzabreBKnl/CUADRA?node-id=0-1>
 
 ## Paleta
 

@@ -1,6 +1,6 @@
 # CUADRA · App móvil (React Native + TypeScript)
 
-App de CUADRA hecha con **Expo (React Native)** y **TypeScript**. Es el port de la app Android en Java (`../app/`) con las mismas pantallas, el mismo flujo de IA y la misma base de datos.
+App de CUADRA hecha con **Expo (React Native)** y **TypeScript**.
 
 | Pantalla | Ruta |
 |---|---|

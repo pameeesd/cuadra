@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@+id/nav_inicio" android:icon="@drawable/ic_nav_home" android:title="@string/nav_inicio"/>
-    <item android:id="@+id/nav_historial" android:icon="@drawable/ic_nav_list" android:title="@string/nav_historial"/>
-    <item android:id="@+id/nav_estadisticas" android:icon="@drawable/ic_nav_chart" android:title="@string/nav_estadisticas"/>
-</menu>

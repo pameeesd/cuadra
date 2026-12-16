@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- En Android 15 se mantiene el diseño sin dibujar bajo las barras del sistema -->
-    <style name="Theme.GastoIA.V35" parent="Theme.GastoIA">
-        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
-    </style>
-</resources>

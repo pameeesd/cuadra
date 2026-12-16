@@ -38,6 +38,7 @@ export async function supabaseRequest(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20_000);
   let res: Response;
+  let text: string;
   try {
     res = await fetch(BASE_URL + path, {
       method,
@@ -45,13 +46,13 @@ export async function supabaseRequest(
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal,
     });
+    text = (await res.text()).trim();
   } catch (e) {
     throw new DataError('No hay conexión con la base de datos. Revisa tu internet e inténtalo de nuevo.', e);
   } finally {
     clearTimeout(timer);
   }
-  const text = (await res.text()).trim();
-  if (!res.ok) throw new DataError(errorMessage(res.status, text));
+  if (!res.ok) throw new DataError(errorMessage(res.status, text), undefined, res.status);
   return text;
 }
 
@@ -74,6 +75,10 @@ export function errorMessage(code: number, text: string): string {
   if (m.includes('already registered') || m.includes('already been registered')) {
     return 'Ya existe una cuenta con ese correo';
   }
+  if (m.includes('weak_password') || m.includes('password should')) {
+    return 'Esa contraseña es muy débil. Usa una más larga, con letras y números.';
+  }
+  if (m.includes('invalid api key')) return 'La clave de Supabase de esta app no es válida.';
   if (m.includes('jwt expired') || code === 401) return 'Tu sesión expiró. Vuelve a ingresar.';
   if (code === 429) return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
   return msg === '' ? `Error de la base de datos (${code})` : msg;

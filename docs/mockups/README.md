@@ -1,6 +1,6 @@
 # Mockups
 
-Prototipo completo en Figma: <https://www.figma.com/design/ZsqSHQQ274mKdzabreBKnl/GastoIA?node-id=0-1>
+Prototipo completo en Figma: <https://www.figma.com/design/ZsqSHQQ274mKdzabreBKnl/CUADRA?node-id=0-1>
 (7 pantallas, con la pantalla 7 en tres vistas, y un diagrama de flujo con la IA señalada).
 
 ## Pantallas

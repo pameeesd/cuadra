@@ -2,7 +2,8 @@ import type { Movement, User } from '../model/types';
 
 /** Error con un mensaje listo para mostrar a la persona. */
 export class DataError extends Error {
-  constructor(message: string, public readonly cause?: unknown) {
+  /** @param status código HTTP de la respuesta; null si no hubo respuesta (sin internet) o no aplica. */
+  constructor(message: string, public readonly cause?: unknown, public readonly status: number | null = null) {
     super(message);
     this.name = 'DataError';
   }

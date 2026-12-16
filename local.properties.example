@@ -1,9 +1,0 @@
-# Copia este archivo como local.properties (Android Studio ya crea uno con sdk.dir).
-# Agrega tu clave de Google AI Studio (https://aistudio.google.com/apikey).
-# Sin clave, la app funciona igual: lee la boleta con ML Kit y clasifica con reglas locales.
-GEMINI_API_KEY=pega_aqui_tu_clave
-# Supabase (base de datos en la nube). Sin SUPABASE_ANON_KEY la app guarda los datos solo en el celular.
-SUPABASE_URL=https://pfojmrpmmbzhvxvcuuih.supabase.co
-SUPABASE_ANON_KEY=pega_aqui_la_clave_anon
-# Opcional: modelo de Gemini (por defecto gemini-3.5-flash-lite)
-GEMINI_MODEL=gemini-3.5-flash-lite
