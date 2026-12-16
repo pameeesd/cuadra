@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "CUADRA",
+    "slug": "cuadra",
+    "scheme": "cuadra",
+    "version": "0.2.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F3FA",
+    "android": {
+      "package": "cl.inacap.cuadra",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#F6F3FA",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F6F3FA",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "CUADRA usa la cámara para fotografiar tus boletas y comprobantes.",
+          "photosPermission": "CUADRA lee la imagen de la boleta que eliges de tu galería."
+        }
+      ]
+    ]
+  }
+}

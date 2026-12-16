@@ -14,7 +14,7 @@ El nombre viene de "cuadrar las cuentas": que lo que uno cree haber gastado coin
 | Etapa | Estado |
 |---|---|
 | Evaluación Sumativa 3: preinforme, mockups y presentación | Entregada (ver `docs/entregables/`) |
-| Evaluación Sumativa 4: MVP | App Android en Java en este repositorio, conectada a Supabase |
+| Evaluación Sumativa 4: MVP | App en **React Native + TypeScript** (`mobile/`), conectada a Supabase. La primera versión en Java sigue en `app/` |
 
 ## El problema, en breve
 
@@ -31,18 +31,20 @@ El diagrama completo está en `docs/arquitectura.md`.
 
 ## Stack
 
-- **App móvil:** Android nativo en **Java** (Android Studio), Android 7.0 (API 24) o superior.
+- **App móvil:** **React Native con Expo y TypeScript** (`mobile/`), Android 7.0 (API 24) o superior. Primera versión en Android nativo con Java (`app/`), conservada como referencia.
 - **IA:** Google **ML Kit** lee el texto de la foto (OCR, en el celular y sin internet) y **Gemini** interpreta los campos, propone la categoría y entrega la confianza por campo.
 - **Datos y cuentas:** **Supabase** (PostgreSQL, autenticación y seguridad a nivel de fila).
 
-El preinforme planteaba React Native con Expo como stack preliminar; el MVP se construyó en Android nativo con Java. La elección final del modelo de IA depende de precisión, costo y facilidad de integración.
+La app en React Native sigue el stack planteado en el preinforme; la versión en Java fue el primer MVP y se portó a React Native conservando pantallas, flujo de IA y base de datos. La elección final del modelo de IA depende de precisión, costo y facilidad de integración.
 
 ## Estructura del repositorio
 
 ```
 cuadra/
 ├── README.md
-├── app/                       App Android (Java + XML)
+├── mobile/                    App React Native + TypeScript (ver mobile/README.md)
+│   └── src/                   Pantallas, IA, datos y estadísticas
+├── app/                       Primera versión Android (Java + XML)
 │   └── src/main/java/cl/inacap/gastoia/
 │       ├── ai/                OCR (ML Kit), Gemini y reglas de respaldo
 │       ├── data/              Interfaces de datos
@@ -67,7 +69,18 @@ cuadra/
 └── .gitignore
 ```
 
-## Cómo abrir y ejecutar la app
+## App React Native (`mobile/`)
+
+```powershell
+cd mobile
+npm install
+npm test              # pruebas de estadísticas, parser y Gemini
+npm run build:apk     # genera mobile/dist/cuadra-<versión>.apk
+```
+
+Las claves van en `mobile/.env` (plantilla en `mobile/.env.example`). Detalle en `mobile/README.md`.
+
+## Cómo abrir y ejecutar la app en Java (versión anterior)
 
 1. En Android Studio: **File → Open** y elige la carpeta del repositorio (la que tiene `settings.gradle.kts`).
 2. Espera a que termine **Gradle Sync** (la primera vez descarga dependencias).
