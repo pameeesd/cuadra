@@ -32,7 +32,7 @@ El diagrama completo está en `docs/arquitectura.md`.
 ## Stack
 
 - **App móvil:** **React Native con Expo y TypeScript** (`mobile/`), Android 7.0 (API 24) o superior.
-- **IA:** Google **ML Kit** lee el texto de la foto (OCR, en el celular y sin internet) y **Gemini** interpreta los campos, propone la categoría y entrega la confianza por campo. La elección final del modelo de IA depende de precisión, costo y facilidad de integración.
+- **Lectura de comprobantes:** Google **ML Kit** lee el texto de la foto (OCR con IA, en el celular y sin internet) y un conjunto de reglas propias interpreta los campos, propone la categoría y calcula la confianza por campo.
 - **Datos y cuentas:** **Supabase** (PostgreSQL, autenticación y seguridad a nivel de fila). Ver `docs/CONECTAR_BASE_DE_DATOS.md`.
 
 ## Cómo ejecutar la app
@@ -54,9 +54,6 @@ cuadra/
 │   └── entregables/           Preinforme, presentación y guion (EV3)
 ├── supabase/
 │   └── migrations/            Esquema de base de datos y seguridad (RLS)
-├── ai/
-│   ├── prompts/               Instrucciones para extraer datos del comprobante
-│   └── schemas/               Formato JSON esperado de la IA
 ├── .env.example
 └── .gitignore
 ```

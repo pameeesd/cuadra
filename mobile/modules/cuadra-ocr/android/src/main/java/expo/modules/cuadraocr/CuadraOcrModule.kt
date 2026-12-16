@@ -10,7 +10,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 /**
- * IA 1 de CUADRA: visión por computador con OCR (Google ML Kit, corre en el celular, sin internet).
+ * OCR de CUADRA: visión por computador con OCR (Google ML Kit, corre en el celular, sin internet).
  * Entra: la ruta de la foto de la boleta. Sale: el texto leído.
  */
 class CuadraOcrModule : Module() {

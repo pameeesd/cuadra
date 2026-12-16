@@ -18,7 +18,7 @@ App de CUADRA hecha con **Expo (React Native)** y **TypeScript**.
 mobile/
 ├── src/
 │   ├── app/        Pantallas (Expo Router: cada archivo es una ruta)
-│   ├── ai/         OCR (ML Kit), Gemini, reglas de respaldo y analizador
+│   ├── ai/         OCR (ML Kit), reglas de interpretación y analizador
 │   ├── data/       Supabase (Auth + REST)
 │   ├── stats/      Cálculo de Estadísticas (con pruebas)
 │   ├── model/      Tipos y categorías
@@ -30,9 +30,8 @@ mobile/
 
 ## Dónde interviene la IA
 
-1. **OCR en el celular:** Google ML Kit (`@react-native-ml-kit/text-recognition`). Entra: foto. Sale: texto.
-2. **Gemini:** interpreta el texto y entrega comercio, fecha, monto, categoría y confianza por campo.
-   Si no hay clave o no hay internet, `ruleBasedParser.ts` lo hace con reglas.
+1. **OCR en el celular (IA):** Google ML Kit, con el módulo propio `modules/cuadra-ocr`. Entra: foto. Sale: texto.
+2. **Interpretación (reglas propias, sin IA):** `ruleBasedParser.ts` obtiene del texto el comercio, la fecha, el monto, la categoría y la confianza por campo. También corre en el celular.
 3. Con confianza **≥ 80 %** en todos los campos se pasa a *Revisar datos*; si no, a *Corregir datos* (`ai/config.ts`).
 4. El saldo lo calcula la base de datos, nunca la IA.
 
@@ -42,7 +41,7 @@ mobile/
 cd mobile
 npm install
 npm run typecheck     # revisa los tipos
-npm test              # pruebas de autenticación, estadísticas, parser y Gemini
+npm test              # pruebas de autenticación, estadísticas y parser
 ```
 
 ## Ejecutar con Supabase
@@ -61,7 +60,7 @@ La app funciona solo con cuentas reales en Supabase. Desde la carpeta `mobile/`:
 
 Si falta la URL o la clave, la app muestra **Falta configurar Supabase**. Expo lee `.env` al compilar: si lo cambias, hay que volver a compilar.
 
-El archivo `.env` no se sube a GitHub. La clave `anon` queda dentro del APK y es pública por diseño (la protegen las reglas RLS). La clave de Gemini **no** se incluye: `npm run build:apk` la deja fuera, y el APK interpreta las boletas con reglas locales. Para usar Gemini en la app publicada hay que mover la llamada a una Edge Function de Supabase.
+El archivo `.env` no se sube a GitHub. La clave `anon` queda dentro del APK y es pública por diseño (la protegen las reglas RLS).
 
 ## Generar el APK
 

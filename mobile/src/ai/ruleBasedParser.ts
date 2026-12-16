@@ -4,8 +4,7 @@ import { isValid, iso, todayIso } from '../util/dates';
 import { parseMoney } from '../util/money';
 
 /**
- * Interpretación de respaldo cuando no hay clave de Gemini o no hay internet.
- * Busca monto, fecha, comercio y categoría en el texto del OCR con reglas simples
+ * Interpreta el texto que leyó el OCR, en el propio celular. Busca monto, fecha, comercio y categoría en el texto del OCR con reglas simples
  * y asigna una confianza más baja cuando la regla no es segura.
  */
 export const ENGINE = 'Reglas locales';

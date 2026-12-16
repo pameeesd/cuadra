@@ -55,7 +55,7 @@ export interface AiResult {
   /** Texto que leyó el OCR para el monto (por ejemplo "$18.9?0"). */
   amountRaw: string;
   ocrText: string;
-  /** Motor que interpretó los campos: "Gemini" o "Reglas locales". */
+  /** Motor que interpretó los campos, por ejemplo "Reglas locales". */
   engine: string;
 }
 

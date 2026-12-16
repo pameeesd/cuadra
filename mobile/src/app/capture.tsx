@@ -16,7 +16,7 @@ import { AppText, Card, Screen, TopBar } from '../ui/components';
 const TIPS = ['Buena luz y sin sombras', 'Boleta completa y estirada', 'Letras nítidas, sin mover el celular'];
 
 /**
- * P3 · Fotografiar comprobante. Después de la foto interviene la IA (OCR + Gemini) y,
+ * P3 · Fotografiar comprobante. Después de la foto interviene la IA (OCR + reglas) y,
  * según la confianza, se abre "Revisar datos" (≥ 80 %) o "Corregir datos" (< 80 %).
  */
 export default function Capture() {

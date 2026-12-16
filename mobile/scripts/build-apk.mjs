@@ -5,7 +5,6 @@
 // Requisitos: Node 20+, JDK 17 y el SDK de Android (variable ANDROID_HOME o la carpeta
 // %LOCALAPPDATA%\Android\Sdk de Android Studio). El APK queda en mobile/dist/.
 // La URL y la clave anon de Supabase (mobile/.env) se incluyen en la app al compilar.
-// La clave de Gemini NUNCA se incluye: este APK se publica.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -15,8 +14,6 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const isWin = process.platform === 'win32';
 const env = { ...process.env };
-// Expo no pisa con .env las variables que ya existen: dejarla vacía aquí la saca del APK.
-env.EXPO_PUBLIC_GEMINI_API_KEY = '';
 
 function readSupabaseKey() {
   if (env.EXPO_PUBLIC_SUPABASE_ANON_KEY !== undefined) return env.EXPO_PUBLIC_SUPABASE_ANON_KEY.trim();

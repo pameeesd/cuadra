@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import { allAbove } from '../model/types';
 import { displayToIso, isoToDisplay, longLabel, shortLabel } from '../util/dates';
 import { formatMoney, parseMoney, signedMoney } from '../util/money';
-import { buildPrompt, extractJson, toResult } from './gemini';
 import { analyzeReceipt } from './receiptAnalyzer';
 import { parseReceipt } from './ruleBasedParser';
 
@@ -57,40 +56,12 @@ test('reglas locales: ingreso por transferencia', () => {
   assert.equal(r.category, 'Abono por transferencia');
 });
 
-test('Gemini: interpreta el JSON y valida el monto contra el OCR', () => {
-  const json = extractJson('```json\n{"comercio":"Farmacia Central","fecha":"2026-11-20","monto":14990,"monto_leido":"$14.990","categoria":"salud","confianza":{"comercio":95,"fecha":90,"monto":97,"categoria":92}}\n```');
-  const r = toResult(json, 'FARMACIA CENTRAL\nTOTAL $14.990\n20/11/2026', 'GASTO');
-  assert.equal(r.amount, 14990);
-  assert.equal(r.category, 'Salud');
-  assert.equal(r.confAmount, 97);
-  assert.equal(r.engine, 'Gemini');
-  // el monto no aparece en el texto del OCR → confianza limitada a 60
-  const dudoso = toResult(json, 'FARMACIA CENTRAL\nTOTAL $14.9', 'GASTO');
-  assert.equal(dudoso.confAmount, 60);
+test('analizador: interpreta el texto del OCR con las reglas locales', async () => {
+  const r = await analyzeReceipt('file://x.jpg', 'GASTO', async () => BOLETA);
+  assert.equal(r.engine, 'Reglas locales');
+  assert.equal(r.amount, 32480);
 });
 
-test('Gemini: categoría inventada y fecha inválida bajan la confianza', () => {
-  const r = toResult(
-    { comercio: 'X', fecha: '2026-13-40', monto: 1000, categoria: 'Mascotas', confianza: { fecha: 99, categoria: 99 } },
-    'X 1000',
-    'GASTO',
-  );
-  assert.equal(r.category, 'Otros gastos');
-  assert.ok(r.confCategory <= 60);
-  assert.ok(r.confDate <= 30);
-});
-
-test('el prompt lista las categorías del tipo', () => {
-  assert.match(buildPrompt('texto', 'INGRESO'), /Sueldo, Abono por transferencia, Otros ingresos/);
-});
-
-test('analizador: sin clave usa reglas; si Gemini falla, cae a reglas', async () => {
-  const ocr = async () => BOLETA;
-  const sinClave = await analyzeReceipt('file://x.jpg', 'GASTO', ocr, undefined, false);
-  assert.equal(sinClave.engine, 'Reglas locales');
-  const fallo = await analyzeReceipt('file://x.jpg', 'GASTO', ocr, async () => { throw new Error('sin red'); }, true);
-  assert.equal(fallo.engine, 'Reglas locales (Gemini sin conexión)');
-  const conGemini = await analyzeReceipt('file://x.jpg', 'GASTO', ocr, async (t, ty) => toResult({ comercio: 'A', fecha: '2026-11-23', monto: 32480, categoria: 'Alimentación', confianza: { comercio: 90, fecha: 90, monto: 90, categoria: 90 } }, t, ty), true);
-  assert.equal(conGemini.engine, 'Gemini');
-  await assert.rejects(() => analyzeReceipt('file://x.jpg', 'GASTO', async () => ' ', undefined, false), /no se encontró texto/);
+test('analizador: avisa si el OCR no encontró texto', async () => {
+  await assert.rejects(() => analyzeReceipt('file://x.jpg', 'GASTO', async () => ' '), /no se encontró texto/);
 });
