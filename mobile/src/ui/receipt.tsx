@@ -1,20 +1,30 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import type { AiResult, MovementType } from '../model/types';
 import { colors } from '../theme';
 import { longLabel } from '../util/dates';
 import { AppText, Card } from './components';
+import { ImageViewer } from './imageViewer';
 
 /** Miniatura de la boleta y datos principales (compartido entre Revisar y Corregir datos). */
 export function ReceiptHeader({ type, result, imageUri }: { type: MovementType; result: AiResult | null; imageUri: string | null }) {
+  const [viewing, setViewing] = useState(false);
   return (
     <Card style={styles.header}>
-      <View style={styles.thumb}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Ver la foto en grande"
+        disabled={!imageUri}
+        onPress={() => setViewing(true)}
+        style={styles.thumb}
+      >
         {imageUri ? (
           <Image source={{ uri: imageUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
         ) : (
           [45, 34, 39, 28].map((w, i) => <View key={i} style={[styles.line, { width: w }]} />)
         )}
-      </View>
+      </Pressable>
+      <ImageViewer uri={viewing ? imageUri : null} onClose={() => setViewing(false)} />
       <View style={{ flex: 1, gap: 2 }}>
         <AppText size={13} color={colors.textoSecundario}>
           {type === 'GASTO' ? 'Gasto' : 'Ingreso'}

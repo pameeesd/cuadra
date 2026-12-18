@@ -104,7 +104,7 @@ export default function Login() {
               </AppText>
             </View>
             <AppText size={13} color={colors.textoSecundario} style={{ lineHeight: 19 }}>
-              Procesamos las fotos de tus comprobantes con IA solo para leer montos, fechas y comercios. Puedes ver y eliminar tus registros cuando quieras.
+              Las fotos de tus comprobantes se leen con IA en tu propio celular (sin enviarlas a internet), solo para obtener montos, fechas y comercios. Se guardan únicamente esos datos. Puedes ver y eliminar tus registros cuando quieras.
             </AppText>
             <Pressable
               accessibilityRole="checkbox"

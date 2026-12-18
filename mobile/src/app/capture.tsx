@@ -3,15 +3,15 @@ import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { CONFIDENCE_THRESHOLD } from '../ai/config';
 import { readReceiptText } from '../ai/ocr';
-import { analyzeReceipt } from '../ai/receiptAnalyzer';
+import { readPhoto } from '../ai/readPhoto';
 import { auth } from '../data';
 import { notify, normalizeImage } from '../flow';
-import { allAbove, type MovementType } from '../model/types';
+import { type MovementType } from '../model/types';
 import { getFlow, setFlow, useSession } from '../state';
 import { colors } from '../theme';
-import { AppText, Card, Screen, TopBar } from '../ui/components';
+import { AppText, Card, PrimaryButton, Screen, TopBar } from '../ui/components';
+import { ImageViewer } from '../ui/imageViewer';
 
 const TIPS = ['Buena luz y sin sombras', 'Boleta completa y estirada', 'Letras nítidas, sin mover el celular'];
 
@@ -24,6 +24,7 @@ export default function Capture() {
   const { user, setUser } = useSession();
   const [type, setType] = useState<MovementType>(getFlow().type);
   const [preview, setPreview] = useState<string | null>(null);
+  const [viewing, setViewing] = useState(false);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
 
@@ -35,7 +36,8 @@ export default function Capture() {
   /** "Tomar otra foto" desde Corregir datos: vuelve aquí y abre la cámara de nuevo. */
   useFocusEffect(
     useCallback(() => {
-      setPreview(null);
+      // Al volver atrás se sigue viendo la foto ya cargada, salvo que se haya pedido tomar otra.
+      setPreview(getFlow().retake ? null : getFlow().imageUri);
       if (getFlow().retake) {
         setFlow({ retake: false });
         void withConsent(openCamera);
@@ -50,7 +52,7 @@ export default function Capture() {
     if (user.consent) return action();
     Alert.alert(
       'Tus datos, bajo tu control',
-      'Procesamos las fotos de tus comprobantes con IA solo para leer montos, fechas y comercios. Puedes ver y eliminar tus registros cuando quieras.',
+      'Las fotos de tus comprobantes se leen con IA en tu propio celular (sin enviarlas a internet), solo para obtener montos, fechas y comercios. Se guardan únicamente esos datos. Puedes ver y eliminar tus registros cuando quieras.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -84,16 +86,21 @@ export default function Capture() {
     if (!res.canceled && res.assets[0]) await process(res.assets[0]);
   }
 
-  /** Interviene la IA: lee y clasifica. */
-  async function process(asset: ImagePicker.ImagePickerAsset) {
-    setBusyBoth(true);
-    try {
+  function process(asset: ImagePicker.ImagePickerAsset) {
+    return read(async () => {
       const uri = await normalizeImage(asset.uri, asset.width, asset.height);
       setPreview(uri);
-      const result = await analyzeReceipt(uri, type, readReceiptText);
-      setFlow({ type: result.type, result, imageUri: uri, mode: 'correct' });
-      // Decisión del diagrama: ¿confianza ≥ 80 %? Sí → Revisar datos. No → Corregir datos.
-      router.push(allAbove(result, CONFIDENCE_THRESHOLD) ? '/review' : '/correct');
+      return uri;
+    });
+  }
+
+  /** Interviene la IA: lee y clasifica, con el tipo (gasto o ingreso) elegido en ese momento. */
+  async function read(getUri: () => Promise<string>) {
+    setBusyBoth(true);
+    try {
+      const { flow, route } = await readPhoto(await getUri(), type, readReceiptText);
+      setFlow(flow);
+      router.push(route);
     } catch (e) {
       // Cuadro de diálogo (no "toast"): el mensaje completo puede ser largo y la persona debe poder leerlo.
       Alert.alert('No se pudo leer la imagen', e instanceof Error ? e.message : String(e), [
@@ -124,7 +131,13 @@ export default function Capture() {
           <Segment label="Ingreso" selected={type === 'INGRESO'} onPress={() => chooseType('INGRESO')} />
         </View>
 
-        <Pressable accessibilityRole="button" accessibilityLabel="Abrir la cámara" onPress={() => withConsent(openCamera)} style={styles.viewer}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={preview ? 'Ver la foto en grande' : 'Abrir la cámara'}
+          onPress={() => (preview ? setViewing(true) : withConsent(openCamera))}
+          disabled={busy}
+          style={styles.viewer}
+        >
           {preview ? (
             <Image source={{ uri: preview }} style={StyleSheet.absoluteFill} resizeMode="contain" />
           ) : (
@@ -138,17 +151,19 @@ export default function Capture() {
             <View key={i} style={[styles.corner, c]} />
           ))}
           <AppText size={13} color="#FFFFFFCC" style={styles.hint}>
-            Encuadra toda la boleta
+            {preview ? 'Toca la foto para verla en grande' : 'Encuadra toda la boleta'}
           </AppText>
           {busy ? (
             <View style={styles.progress}>
               <ActivityIndicator color="#FFFFFF" size="large" />
               <AppText size={15} weight="bold" color="#FFFFFF">
-                Leyendo la boleta con IA…
+                Leyendo la boleta…
               </AppText>
             </View>
           ) : null}
         </Pressable>
+
+        {preview ? <PrimaryButton label="Usar esta foto" onPress={() => withConsent(() => read(async () => preview))} disabled={busy} /> : null}
 
         <View style={{ gap: 6 }}>
           {TIPS.map((t) => (
@@ -186,10 +201,11 @@ export default function Capture() {
 
         <Card radius={14} style={{ padding: 12 }}>
           <AppText size={13} color={colors.textoSecundario}>
-            La foto se analiza con IA solo para leer los datos de la boleta.
+            La foto se lee con IA en tu celular y no se envía a internet: solo se guardan los datos de la boleta.
           </AppText>
         </Card>
       </ScrollView>
+      <ImageViewer uri={viewing ? preview : null} onClose={() => setViewing(false)} />
     </Screen>
   );
 }

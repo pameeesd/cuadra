@@ -6,5 +6,6 @@ import CuadraOcr from '../../modules/cuadra-ocr';
  * Usa el módulo nativo propio `modules/cuadra-ocr`, por eso necesita la app compilada (no funciona en Expo Go).
  */
 export async function readReceiptText(imageUri: string): Promise<string> {
-  return (await CuadraOcr.recognize(imageUri)) ?? '';
+  const text = (await CuadraOcr.recognize(imageUri)) ?? '';
+  return text;
 }

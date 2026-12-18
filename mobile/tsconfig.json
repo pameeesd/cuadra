@@ -8,8 +8,6 @@
   },
   "include": [
     "src",
-    "*.d.ts",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts"
+    "*.d.ts"
   ]
 }
