@@ -14,6 +14,9 @@ export const colors = {
   alertaFondo: '#FFF4DB',
   alertaTexto: '#7A4E00',
   alertaBorde: '#E0A100',
+  /** Acciones que no se pueden deshacer (eliminar). El Figma no define rojo: es el único añadido. */
+  peligro: '#B3261E',
+  peligroTenue: '#FBE9E7',
   hero1: '#246B55',
   hero2: '#2B7A62',
   hero3: '#1F5E4B',

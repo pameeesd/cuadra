@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useMemo } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, ToastAndroid, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, ToastAndroid, View } from 'react-native';
 import { auth } from '../../data';
 import { useMovementData } from '../../hooks';
 import type { MovementType } from '../../model/types';
@@ -9,7 +9,7 @@ import { resetFlow, takeSavedNotice, useSession } from '../../state';
 import { categoryColor, colors } from '../../theme';
 import { currentMonthPrefix } from '../../util/dates';
 import { formatMoney } from '../../util/money';
-import { AppText, Card, DonutChart, HeroCard, MovementRow, Screen } from '../../ui/components';
+import { AppText, Card, ConfirmDialog, DonutChart, HeroCard, MovementRow, Screen } from '../../ui/components';
 
 const MAX_SLICES = 4;
 
@@ -50,7 +50,10 @@ export default function Home() {
     router.push('/capture');
   }
 
+  const [askLogout, setAskLogout] = useState(false);
+
   async function logout() {
+    setAskLogout(false);
     await auth.logout();
     setUser(null);
     router.replace('/login');
@@ -69,7 +72,7 @@ export default function Home() {
             accessibilityRole="button"
             accessibilityLabel="Cerrar sesión"
             hitSlop={10}
-            onPress={() => Alert.alert('Cerrar sesión', '¿Quieres salir de tu cuenta?', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Salir', onPress: logout }])}
+            onPress={() => setAskLogout(true)}
             style={styles.logout}
           >
             <Ionicons name="log-out-outline" size={24} color={colors.textoSecundario} />
@@ -135,6 +138,15 @@ export default function Home() {
           </View>
         </Card>
       </ScrollView>
+      <ConfirmDialog
+        visible={askLogout}
+        icon="log-out-outline"
+        title="Cerrar sesión"
+        message="¿Quieres salir de tu cuenta? Tus registros quedan guardados."
+        confirmLabel="Salir"
+        onConfirm={logout}
+        onCancel={() => setAskLogout(false)}
+      />
     </Screen>
   );
 }

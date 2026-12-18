@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import {
+  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -113,6 +114,88 @@ export function SecondaryButton({ label, onPress, disabled, style }: ButtonProps
         {label}
       </AppText>
     </Pressable>
+  );
+}
+
+// ---------- Diálogo de confirmación ----------
+
+interface ConfirmDialogProps {
+  visible: boolean;
+  title: string;
+  message: string;
+  /** Línea opcional destacada (por ejemplo, el movimiento que se va a eliminar). */
+  detail?: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  /** Acción que no se puede deshacer: el botón de confirmar va en rojo. */
+  destructive?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
+  loading?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+/** Reemplaza al aviso básico del sistema: mismo estilo de tarjetas y botones que el resto de la app. */
+export function ConfirmDialog({
+  visible,
+  title,
+  message,
+  detail,
+  confirmLabel,
+  cancelLabel = 'Cancelar',
+  destructive,
+  icon = destructive ? 'trash-outline' : 'help-circle-outline',
+  loading,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
+  const tone = destructive ? colors.peligro : colors.acento;
+  return (
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onCancel}>
+      <Pressable style={styles.dialogBackdrop} onPress={loading ? undefined : onCancel} accessibilityLabel="Cerrar">
+        {/* Un toque dentro de la tarjeta no debe cerrar el diálogo. */}
+        <Pressable style={styles.dialogCard} onPress={() => {}} accessibilityViewIsModal>
+          <View style={[styles.dialogIcon, { backgroundColor: destructive ? colors.peligroTenue : colors.acentoTenue }]}>
+            <Ionicons name={icon} size={26} color={tone} />
+          </View>
+          <AppText size={20} weight="extraBold" style={{ textAlign: 'center', letterSpacing: -0.3 }}>
+            {title}
+          </AppText>
+          {detail ? (
+            <View style={styles.dialogDetail}>
+              <AppText size={15} weight="bold" numberOfLines={2} style={{ textAlign: 'center' }}>
+                {detail}
+              </AppText>
+            </View>
+          ) : null}
+          <AppText size={14} color={colors.textoSecundario} style={{ textAlign: 'center', lineHeight: 20 }}>
+            {message}
+          </AppText>
+          <View style={styles.dialogButtons}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={loading}
+              onPress={onCancel}
+              style={({ pressed }) => [styles.dialogBtn, styles.btnSecondary, pressed && { opacity: 0.85 }]}
+            >
+              <AppText size={15} weight="bold" color={colors.acento}>
+                {cancelLabel}
+              </AppText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              disabled={loading}
+              onPress={onConfirm}
+              style={({ pressed }) => [styles.dialogBtn, { backgroundColor: tone }, loading && { opacity: 0.6 }, pressed && { opacity: 0.85 }]}
+            >
+              <AppText size={15} weight="bold" color="#FFFFFF">
+                {loading ? 'Un momento…' : confirmLabel}
+              </AppText>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 
@@ -295,6 +378,27 @@ const styles = StyleSheet.create({
   btn: { height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   btnPrimary: { backgroundColor: colors.acento },
   btnSecondary: { backgroundColor: colors.tarjeta, borderWidth: 1.5, borderColor: colors.acento },
+  dialogBackdrop: { flex: 1, backgroundColor: 'rgba(58,36,89,0.5)', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  dialogCard: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: colors.tarjeta,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.borde,
+    padding: 22,
+    gap: 12,
+    alignItems: 'center',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+  },
+  dialogIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  dialogDetail: { alignSelf: 'stretch', backgroundColor: colors.fondo, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14 },
+  dialogButtons: { flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 6 },
+  dialogBtn: { flex: 1, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   heroShadow: {
     borderRadius: 24,
     elevation: 6,

@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Alert, FlatList, StyleSheet, ToastAndroid, View, Platform } from 'react-native';
+import { FlatList, StyleSheet, ToastAndroid, View, Platform } from 'react-native';
 import { movements as repo } from '../../data';
 import { useMovementData } from '../../hooks';
 import type { Movement } from '../../model/types';
+import { signedAmount } from '../../model/types';
 import { colors } from '../../theme';
 import { monthTitle } from '../../util/dates';
-import { formatMoney } from '../../util/money';
-import { AppText, Chip, HeroCard, MovementRow, Screen, Title } from '../../ui/components';
+import { formatMoney, signedMoney } from '../../util/money';
+import { AppText, Chip, ConfirmDialog, HeroCard, MovementRow, Screen, Title } from '../../ui/components';
 
 type Filter = 'ALL' | 'GASTO' | 'INGRESO';
 type Item = { kind: 'month'; key: string; title: string } | { kind: 'movement'; key: string; m: Movement };
@@ -15,6 +16,8 @@ type Item = { kind: 'month'; key: string; title: string } | { kind: 'movement'; 
 export default function History() {
   const { data, error, reload } = useMovementData();
   const [filter, setFilter] = useState<Filter>('ALL');
+  const [toDelete, setToDelete] = useState<Movement | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const items = useMemo<Item[]>(() => {
     const out: Item[] = [];
@@ -31,23 +34,19 @@ export default function History() {
     return out;
   }, [data, filter]);
 
-  function confirmDelete(m: Movement) {
-    Alert.alert('Eliminar movimiento', `¿Eliminar “${m.merchant}”? El saldo se recalcula y no se puede deshacer.`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await repo.delete(m.userId, m.id);
-            await reload();
-          } catch (e) {
-            const msg = e instanceof Error ? e.message : 'No se pudo eliminar';
-            if (Platform.OS === 'android') ToastAndroid.show(msg, ToastAndroid.LONG);
-          }
-        },
-      },
-    ]);
+  async function doDelete() {
+    if (!toDelete) return;
+    setDeleting(true);
+    try {
+      await repo.delete(toDelete.userId, toDelete.id);
+      await reload();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'No se pudo eliminar';
+      if (Platform.OS === 'android') ToastAndroid.show(msg, ToastAndroid.LONG);
+    } finally {
+      setDeleting(false);
+      setToDelete(null);
+    }
   }
 
   return (
@@ -74,7 +73,7 @@ export default function History() {
               {item.title}
             </AppText>
           ) : (
-            <MovementRow m={item.m} onLongPress={() => confirmDelete(item.m)} />
+            <MovementRow m={item.m} onLongPress={() => setToDelete(item.m)} />
           )
         }
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
@@ -88,6 +87,17 @@ export default function History() {
             </AppText>
           ) : undefined
         }
+      />
+      <ConfirmDialog
+        visible={toDelete !== null}
+        destructive
+        title="Eliminar movimiento"
+        detail={toDelete ? `${toDelete.merchant} · ${signedMoney(signedAmount(toDelete))}` : undefined}
+        message="El saldo se recalcula y no se puede deshacer."
+        confirmLabel="Eliminar"
+        loading={deleting}
+        onConfirm={doDelete}
+        onCancel={() => setToDelete(null)}
       />
     </Screen>
   );
