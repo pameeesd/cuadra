@@ -32,6 +32,7 @@ Thumbs.db
 
 # --- Instrucciones locales para los agentes ---
 /AGENTS.md
+.claude/
 
 # --- Logs ---
 npm-debug.log*
